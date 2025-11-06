@@ -33,7 +33,7 @@ const LandingPage = () => {
                 className="w-full py-3 bg-blue-600 text-white font-medium rounded-xl shadow hover:bg-blue-700 transition">
               Login as Super Admin
             </button>
-            <button 
+            {/* <button 
                 onClick={()=>navigate("/company-admin/login")}
                 className="w-full py-3 bg-green-600 text-white font-medium rounded-xl shadow hover:bg-green-700 transition">
               Login as Company Admin
@@ -42,7 +42,7 @@ const LandingPage = () => {
                 onClick={()=>navigate("/login")}
                 className="w-full py-3 bg-purple-600 text-white font-medium rounded-xl shadow hover:bg-purple-700 transition">
               Login as End User
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

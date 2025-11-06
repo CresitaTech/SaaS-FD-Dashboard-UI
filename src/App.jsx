@@ -17,11 +17,11 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/super-admin/login" element={<SuperAdmin />} />
-        <Route path="/company-admin/login" element={<CompanyAdminLogin />} />
+        {/* <Route path="/" element={<LandingPage />} /> */}
+        <Route path="/" element={<SuperAdmin />} />
+        <Route path="/company-admin/login/:companyName" element={<CompanyAdminLogin />} />
         <Route path="/account/company-admin" element={<CompanyAdmin />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/login/:companyName" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route 
           path="/supply-chain-leadership" 

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { FaComputer } from "react-icons/fa6";
 import Inventory_Management from "../assets/premium_photo.avif";
 import axios from "axios";
@@ -7,11 +7,17 @@ import { BASE_URL } from "../Utils";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { companyName } = useParams();
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     role_id: "",
+  });
+
+  const [companyData, setCompanyData] = useState({
+    logo: null,
+    name: companyName || "",
   });
 
   const departments = [
@@ -20,8 +26,31 @@ const Login = () => {
     { id: 2, label: "Supply Chain Operations" },
     { id: 3, label: "Finance" },
     { id: 4, label: "CFO/Head of Finance" },
-    { id:5, label: "CPO" }
+    { id: 5, label: "CPO" },
   ];
+
+  // 🔹 Fetch company logo & name when page loads
+  useEffect(() => {
+    if (!companyName) return;
+
+    const fetchLogo = async () => {
+      try {
+        const res = await axios.get(
+          `${BASE_URL}/auth/getCompanyLogoByName/${companyName}`
+        );
+        if (res.data.logo) {
+          setCompanyData({
+            logo: `${BASE_URL}/${res.data.logo}?t=${Date.now()}`, // avoid caching
+            name: companyName,
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching company logo:", error.message);
+      }
+    };
+
+    fetchLogo();
+  }, [companyName]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,9 +61,15 @@ const Login = () => {
     e.preventDefault();
     try {
       const response = await axios.post(`${BASE_URL}/auth/login`, formData);
-      sessionStorage.setItem('token',response.data.token);
+
+      sessionStorage.setItem("token", response.data.token);
+      localStorage.setItem("EndUserEmail", response.data.user.email);
+
       alert("Login successful!");
       console.log("Response:", response);
+      localStorage.setItem('companyName',companyData.name);
+      localStorage.setItem('logo',companyData.logo);
+
       switch (response.data.user.role_id) {
         case 1:
           navigate("/supply-chain-leadership");
@@ -56,12 +91,8 @@ const Login = () => {
           break;
       }
     } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        alert(error.response.data.message); // Show the backend error message
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
       } else {
         alert("Something went wrong. Please try again.");
       }
@@ -81,6 +112,19 @@ const Login = () => {
 
       {/* Right Section */}
       <div className="flex flex-col justify-center items-start px-6 md:px-20 py-12 w-full">
+        
+        {/* 🔹 Show Company Logo + Name */}
+        {companyData.logo && (
+          <div className="flex items-center gap-4 mb-6">
+            <img
+              src={companyData.logo}
+              alt="Company Logo"
+              className="w-16 h-16 rounded-full border object-cover"
+            />
+            <h2 className="text-2xl font-bold">{companyData.name}</h2>
+          </div>
+        )}
+
         {/* Header */}
         <div className="flex flex-row items-center gap-3 mb-6">
           <p className="text-4xl font-bold">
@@ -151,7 +195,7 @@ const Login = () => {
               <span className="w-4 h-4 border border-gray-400 rounded-sm"></span>
               <span>Remember me</span>
             </button>
-            <p className="text-blue-600 cursor-pointer">Forgot Password?</p>
+            {/* <p className="text-blue-600 cursor-pointer">Forgot Password?</p> */}
           </div>
 
           {/* Login Button */}
@@ -164,15 +208,6 @@ const Login = () => {
             </button>
           </div>
         </div>
-        <p className="pt-5">
-          Don't have an account?{" "}
-          <span
-            className="text-blue-600 cursor-pointer"
-            onClick={() => navigate("/signup")}
-          >
-            Sign up for free!
-          </span>
-        </p>
       </div>
     </div>
   );

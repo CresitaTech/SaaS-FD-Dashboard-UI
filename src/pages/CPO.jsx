@@ -1,11 +1,31 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const CPO = () => {
   const navigate = useNavigate();
 
+  const [company, setCompany] = useState({
+    logo: null,
+    name: "",
+  });
+
+  useEffect(() => {
+    // Get company data from localStorage
+    const storedLogo = localStorage.getItem("logo");
+    const storedName = localStorage.getItem("companyName");
+
+    if (storedLogo || storedName) {
+      setCompany({
+        logo: storedLogo,
+        name: storedName || "",
+      });
+    }
+  }, []);
+
   const handleLogout = () => {
     sessionStorage.removeItem("token");
+    localStorage.removeItem("logo");
+    localStorage.removeItem("companyName");
     navigate("/");
   };
 
@@ -14,17 +34,39 @@ const CPO = () => {
       {/* Sidebar */}
       <div
         style={{
-          width: "220px",
-          backgroundColor: "#d1fae5",
+          width: "240px",
+          backgroundColor: "#d1fae5", // Tailwind green-100
           padding: "2rem 1rem",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          alignItems: "flex-start",
+          alignItems: "center",
           boxShadow: "2px 0 5px rgba(0, 0, 0, 0.1)",
         }}
       >
-        <div></div>
+        {/* 🔹 Company Logo + Name */}
+        <div style={{ textAlign: "center" }}>
+          {company.logo && (
+            <img
+              src={company.logo}
+              alt="Company Logo"
+              style={{
+                width: "80px",
+                height: "80px",
+                objectFit: "cover",
+                borderRadius: "50%",
+                marginBottom: "0.75rem",
+              }}
+            />
+          )}
+          {company.name && (
+            <h2 style={{ fontSize: "1.1rem", fontWeight: "bold" }}>
+              {company.name}
+            </h2>
+          )}
+        </div>
+
+        {/* Logout Button */}
         <button
           onClick={handleLogout}
           style={{
@@ -34,23 +76,22 @@ const CPO = () => {
             border: "none",
             borderRadius: "6px",
             cursor: "pointer",
-            alignSelf: "center",
             marginBottom: "1rem",
+            width: "100%",
           }}
         >
           Logout
         </button>
       </div>
 
-      {/* Fullscreen Power BI Iframe */}
+      {/* Power BI Iframe */}
       <div
         style={{
           flexGrow: 1,
-          padding: "0",
+          padding: "2rem",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          height: "100vh",
         }}
       >
         <iframe
