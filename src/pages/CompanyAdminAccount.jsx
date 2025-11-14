@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import Inventory_Management from "../assets/premium_photo.avif";
 
-const BASE_URL = "http://localhost:8089";
+const BASE_URL = "http://164.68.100.175:8099";
 
 const CompanyAdminAccount = () => {
   const [showForm, setShowForm] = useState(false);

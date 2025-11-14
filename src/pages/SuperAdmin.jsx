@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Inventory_Management from "../assets/premium_photo.avif";
+import Inventory_Management from "../assets/Cover_image.webp";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { BASE_URL } from "../Utils";
@@ -50,13 +50,20 @@ const SuperAdmin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-100 via-gray-200 to-gray-400">
       <div className="flex flex-col md:flex-row shadow-xl rounded-2xl overflow-hidden bg-white w-full max-w-5xl h-[80vh]">
-        <div className="hidden md:block md:w-1/2 h-full">
+        <div className="relative hidden md:block md:w-1/2 h-full bg-blue-50">
+          <div className="absolute top-10 w-full flex justify-center z-20">
+            <p className="text-xl sm:text-md md:text-xl lg:text-2xl font-bold tracking-wide">
+              Source-to-Pay & Supply Chain
+              <p className="text-sm sm:text-base md:text-lg lg:text-xl italic text-gray-700 mt-1">
+                Governance Dashboard</p>
+            </p>
+          </div>
           <img
             src={Inventory_Management}
             alt="inventory-management"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         </div>
 
