@@ -3,7 +3,7 @@ import axios from "axios";
 import Inventory_Management from "../assets/premium_photo.avif";
 import { BASE_URL } from "../Utils";
 
-const NewCompanyAdminAccount = () => {
+const SuperAdminPanel = () => {
   const [activePage, setActivePage] = useState("list");
   const [admins, setAdmins] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -148,7 +148,7 @@ const NewCompanyAdminAccount = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    window.location.href = "/";
+    window.location.href = "/admin-login";
   };
 
   // ---------------------------------------
@@ -384,4 +384,4 @@ const NewCompanyAdminAccount = () => {
   );
 };
 
-export default NewCompanyAdminAccount;
+export default SuperAdminPanel;
