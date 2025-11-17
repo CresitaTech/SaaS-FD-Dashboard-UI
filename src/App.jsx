@@ -11,8 +11,8 @@ import LandingPage from "./pages/LandingPage"
 import SuperAdmin from "./pages/SuperAdmin"
 import CompanyAdmin from "./pages/CompanyAdminAccount"
 import CompanyAdminLogin from "./pages/CompanyAdminLogin"
-import NewLoginPage from "./pages/NewLogin"
-import NewCompanyAdminAccount from "./pages/NewCompanyAdminAccount"
+import AdminLoginPage from "./pages/AdminLogin"
+import SuperAdminPanel from "./pages/SuperAdminPanel"
 import CompanyAdminPanel from "./pages/CompanyAdminPanel"
 
 function App() {
@@ -21,13 +21,13 @@ function App() {
     <Router>
       <Routes>
         {/* <Route path="/" element={<LandingPage />} /> */}
-        <Route path="/" element={<SuperAdmin />} />
+        <Route path="/super-admin" element={<SuperAdmin />} />
         <Route path="/company-admin/login/:companyName" element={<CompanyAdminLogin />} />
         <Route path="/account/company-admin" element={<CompanyAdmin />} />
-        <Route path="/login/:companyName" element={<Login />} />
+        <Route path="/" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/new-login" element={<NewLoginPage />} />
-        <Route path="/account/new-company-admin" element={<NewCompanyAdminAccount />} />
+        <Route path="/admin-login" element={<AdminLoginPage />} />
+        <Route path="/account/super-admin-panel" element={<SuperAdminPanel />} />
         <Route path="/account/company-admin-panel" element={<CompanyAdminPanel />} />
         <Route 
           path="/supply-chain-leadership" 

@@ -6,7 +6,8 @@ import { BASE_URL } from "../Utils";
 const CompanyAdminPanel = () => {
   const navigate = useNavigate();
 
-  const [activePage, setActivePage] = useState("users"); // "users" | "addUser" | "dashboard"
+  const [activePage, setActivePage] = useState("users");
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -16,11 +17,26 @@ const CompanyAdminPanel = () => {
     role: "",
     companyName: localStorage.getItem("companyName") || "",
   });
+
   const [companyLogo, setCompanyLogo] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(null);
+
+  // -----------------------
+  // NEW STATE FOR UPDATE USER
+  // -----------------------
+  const [showUpdateForm, setShowUpdateForm] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [updateFormData, setUpdateFormData] = useState({
+    firstName: "",
+    lastName: "",
+    userName: "",
+    email: "",
+    password: "",
+    role: "",
+  });
 
   const departments = [
     { id: "", label: "Select Role" },
@@ -40,7 +56,7 @@ const CompanyAdminPanel = () => {
   useEffect(() => {
     const logo = localStorage.getItem("logo");
     const name = localStorage.getItem("companyName");
-    if (logo) setCompanyLogo(`http://localhost:8089/${logo}`);
+    if (logo) setCompanyLogo(`${BASE_URL}/${logo}?t=${Date.now()}`);
     if (name) {
       setCompanyName(name);
       fetchUsers(name);
@@ -97,7 +113,72 @@ const CompanyAdminPanel = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate(`/company-admin/login/${companyName}`);
+    navigate(`/admin-login`);
+  };
+
+  // -------------------------------
+  // NEW — OPEN UPDATE FORM
+  // -------------------------------
+  const handleUpdate = (user) => {
+    setEditingUser(user);
+    setUpdateFormData({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      userName: user.userName,
+      email: user.email,
+      password: "",
+      role: user.role_id,
+    });
+    setShowUpdateForm(true);
+
+    // Switch to main section to show update form
+    setActivePage("updateUser");
+  };
+
+  // -------------------------------
+  // NEW — SUBMIT UPDATE
+  // -------------------------------
+  const handleUpdateSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
+      
+      // Make a copy of updateFormData
+      const dataToSend = { ...updateFormData };
+
+      // Remove password field if blank
+      if (!dataToSend.password || dataToSend.password.trim() === "") {
+        delete dataToSend.password;
+      }
+
+      const res = await axios.put(
+        `${BASE_URL}/auth/updateUser/${encodeURIComponent(editingUser.email)}`,
+        dataToSend,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (res.data.success) {
+        alert("User updated successfully");
+        await fetchUsers(companyName);
+        setShowUpdateForm(false);
+        setEditingUser(null);
+        setActivePage("users");
+      } else {
+        alert(res.data.message || "Failed to update user");
+      }
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Update failed");
+    }
+  };
+
+  // -------------------------------
+  // NEW — CANCEL UPDATE
+  // -------------------------------
+  const cancelUpdate = () => {
+    setShowUpdateForm(false);
+    setEditingUser(null);
+    setActivePage("users");
   };
 
   const handleDelete = async (email) => {
@@ -111,7 +192,13 @@ const CompanyAdminPanel = () => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      if (res.data.success) fetchUsers(companyName);
+      if (res.data.success) {
+      // Update UI instantly
+      setUsers((prev) => prev.filter((u) => u.email !== email));
+
+      // Optional: fresh fetch to stay in sync
+      fetchUsers(localStorage.getItem("companyName"));
+      }
       else alert(res.data.message || "Failed to delete user");
     } catch (err) {
       console.error(err);
@@ -121,24 +208,30 @@ const CompanyAdminPanel = () => {
     }
   };
 
-  // --- RENDER SECTIONS ---
+  // -------------------------
+  // USERS TABLE (with Update Button)
+  // -------------------------
   const renderUsersTable = () => (
     <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full">
       <div className="px-4 py-4 border-b bg-emerald-100 border-gray-200">
-        <h3 className="text-lg font-bold text-gray-600">End Users for <span className="text-green-600">{companyName || "..." }</span></h3>
+        <h3 className="text-lg font-bold text-gray-600">
+          End Users for <span className="text-green-600">{companyName || "..."}</span>
+        </h3>
       </div>
+
       {users.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 border-gray-200">
+          <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-300">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">First Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Last Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Email</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Role</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-800 uppercase tracking-wider">Actions</th>
+                <th className="px-4 py-3 text-left">First Name</th>
+                <th className="px-4 py-3 text-left">Last Name</th>
+                <th className="px-4 py-3 text-left">Email</th>
+                <th className="px-4 py-3 text-left">Role</th>
+                <th className="px-4 py-3 text-center">Actions</th>
               </tr>
             </thead>
+
             <tbody className="bg-white divide-y divide-gray-200">
               {users.map((user) => (
                 <tr key={user.email} className="hover:bg-gray-100">
@@ -146,41 +239,31 @@ const CompanyAdminPanel = () => {
                   <td className="px-4 py-3">{user.lastName}</td>
                   <td className="px-4 py-3">{user.email}</td>
                   <td className="px-4 py-3">{getRoleName(user.role_id)}</td>
-                  <td className="px-4 py-3 text-center flex justify-center gap-2">
+
+                  <td className="px-4 py-3 flex justify-center gap-3">
+
+                    {/* NEW — Update Button */}
+                    <button
+                      onClick={() => handleUpdate(user)}
+                      className="bg-blue-700 text-white px-3 py-1 rounded text-xs hover:bg-blue-900"
+                    >
+                      Update
+                    </button>
+
+                    {/* Delete Button */}
                     <button
                       onClick={() => handleDelete(user.email)}
-                      className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 flex items-center justify-center"
+                      className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700"
                       disabled={deleteLoading === user.email}
                     >
-                      {deleteLoading === user.email ? (
-                        <svg
-                          className="animate-spin h-4 w-4 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                          ></path>
-                        </svg>
-                      ) : (
-                        "Delete"
-                      )}
+                      {deleteLoading === user.email ? "..." : "Delete"}
                     </button>
+
                   </td>
                 </tr>
               ))}
             </tbody>
+
           </table>
         </div>
       ) : (
@@ -189,42 +272,153 @@ const CompanyAdminPanel = () => {
     </div>
   );
 
+  // -------------------------
+  // NEW — UPDATE USER FORM
+  // -------------------------
+  const renderUpdateUserForm = () => (
+    <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-3xl">
+      <h3 className="text-2xl font-semibold mb-6 text-center text-gray-700">
+        Update User
+      </h3>
+
+      <form onSubmit={handleUpdateSubmit} className="space-y-4">
+        {["firstName", "lastName", "userName", "email"].map((field) => {
+          const label = field
+            .replace(/([A-Z])/g, " $1")
+            .replace(/^\w/, (c) => c.toUpperCase());
+          return (
+            <div key={field} className="flex flex-col space-y-1 text-gray-600">
+              <label htmlFor={field} className="font-medium">
+                {label}
+              </label>
+            <input
+              key={field}
+              type="text"
+              name={field}
+              value={updateFormData[field]}
+              onChange={(e) =>
+                setUpdateFormData({ ...updateFormData, [field]: e.target.value })
+              }
+              placeholder={field.replace(/^\w/, (c) => c.toUpperCase())}
+              className="w-full border rounded-md px-4 py-2"
+              required
+            />
+            </div>
+          );
+        })}
+
+        <div className="flex flex-col space-y-1">
+          <label htmlFor="password" className="font-medium text-gray-600">
+            New Password (optional)
+          </label>
+          <input
+            type="password"
+            className="form-control w-full border rounded-md px-4 py-2"
+            placeholder="Enter new password (optional)"
+            value={updateFormData.password || ""}
+            onChange={(e) =>
+              setUpdateFormData({ ...updateFormData, password: e.target.value })
+            }
+          />
+        </div>
+
+        {/* Role Select */}
+        <div className="flex flex-col space-y-1">
+          <label htmlFor="role" className="font-medium text-gray-600">
+                Role
+          </label>
+          <select
+            name="role"
+            value={updateFormData.role}
+            onChange={(e) =>
+              setUpdateFormData({ ...updateFormData, role: e.target.value })
+            }
+            className="w-full border rounded-md px-4 py-2"
+            required
+          >
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex gap-3 mt-6">
+          <button
+            type="submit"
+            className="bg-blue-600 text-white w-full py-2 rounded-md hover:bg-blue-700"
+          >
+            Save Changes
+          </button>
+          <button
+            type="button"
+            onClick={cancelUpdate}
+            className="bg-gray-400 text-white w-full py-2 rounded-md hover:bg-gray-500"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+
+  // Placeholder page
   const renderAddUserForm = () => (
     <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-3xl">
-      <h3 className="text-2xl font-semibold mb-6 text-center text-gray-800">Create End User</h3>
+      <h3 className="text-2xl font-semibold mb-6 text-center text-gray-700">Create End User</h3>
       <form onSubmit={handleSignup} className="space-y-4">
-        {["firstName", "lastName", "userName", "email", "password"].map((field) => (
-          <input
-            key={field}
-            type={field === "password" ? "password" : "text"}
-            name={field}
-            value={formData[field]}
+        {["firstName", "lastName", "userName", "email", "password"].map((field) => {
+          const label = field
+            .replace(/([A-Z])/g, " $1")
+            .replace(/^\w/, (c) => c.toUpperCase());
+          return (
+            <div key={field} className="flex flex-col space-y-1 text-gray-600">
+              <label htmlFor={field} className="font-medium">
+                {label}
+              </label>
+              <input
+                key={field}
+                type={field === "password" ? "password" : "text"}
+                name={field}
+                value={formData[field]}
+                onChange={handleChange}
+                placeholder={field.replace(/^\w/, (c) => c.toUpperCase())}
+                className="w-full border rounded-md px-4 py-2 focus:ring focus:ring-blue-300"
+                required
+              />
+            </div>
+          );
+        })}
+
+        {/* Role Select */}
+        <div className="flex flex-col space-y-1">
+          <label htmlFor="role" className="font-medium text-gray-600">
+                Role
+          </label>
+          <select
+            name="role"
+            value={formData.role}
             onChange={handleChange}
-            placeholder={field.replace(/^\w/, (c) => c.toUpperCase())}
-            className="w-full border rounded-md px-4 py-2 focus:ring focus:ring-blue-300"
+            className="w-full border rounded-md px-4 py-2"
             required
-          />
-        ))}
-        <select
-          name="role"
-          value={formData.role}
-          onChange={handleChange}
-          className="w-full border rounded-md px-4 py-2"
-          required
-        >
-          {departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-green-600 text-white w-full py-2 rounded-md hover:bg-green-700"
-        >
-          {loading ? "Saving..." : "Save User"}
-        </button>
+          >
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex mt-6">
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-green-600 text-white w-full py-2 rounded-md hover:bg-green-700"
+          >
+            {loading ? "Saving..." : "Save User"}
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -238,34 +432,60 @@ const CompanyAdminPanel = () => {
     </div>
   );
 
-  // --- MAIN RETURN ---
+  // -------------------------
+  // MAIN RETURN
+  // -------------------------
   return (
     <div className="flex h-screen">
       {/* Sidebar */}
       <aside className="w-64 bg-[#d1fae5] p-6 flex flex-col justify-between">
         <div>
-          <h2 className="text-xl font-bold mb-6 text-gray-800 text-center">{companyName}</h2>
+          {/* COMPANY LOGO */}
+          {companyLogo && (
+            <div className="flex justify-center mb-4">
+              <img
+                src={companyLogo}
+                alt="Company Logo"
+                className="h-auto w-auto object-contain rounded-lg border-b shadow-lg bg-white p-1"
+              />
+            </div>
+          )}
+
+          {/* COMPANY NAME */}
+          <h2 className="text-xl font-bold mb-6 text-gray-800 text-center">
+            {companyName}
+          </h2>
+
           <nav className="space-y-3">
+
             <button
               onClick={() => setActivePage("users")}
               className={`w-full text-left px-4 py-2 rounded-md ${
-                activePage === "users" ? "bg-green-600 text-white font-semibold" : "hover:bg-green-300"
+                activePage === "users"
+                  ? "bg-green-600 text-white font-semibold"
+                  : "hover:bg-green-300"
               }`}
             >
               User Accounts List
             </button>
+
             <button
               onClick={() => setActivePage("addUser")}
               className={`w-full text-left px-4 py-2 rounded-md ${
-                activePage === "addUser" ? "bg-green-600 text-white font-semibold" : "hover:bg-green-300"
+                activePage === "addUser"
+                  ? "bg-green-600 text-white font-semibold"
+                  : "hover:bg-green-300"
               }`}
             >
               Add User
             </button>
+
             <button
               onClick={() => setActivePage("dashboard")}
               className={`w-full text-left px-4 py-2 rounded-md ${
-                activePage === "dashboard" ? "bg-green-600 text-white font-semibold" : "hover:bg-green-300"
+                activePage === "dashboard"
+                  ? "bg-green-600 text-white font-semibold"
+                  : "hover:bg-green-300"
               }`}
             >
               Dashboard Selection
@@ -286,6 +506,9 @@ const CompanyAdminPanel = () => {
         {activePage === "users" && renderUsersTable()}
         {activePage === "addUser" && renderAddUserForm()}
         {activePage === "dashboard" && renderDashboardPage()}
+
+        {/* NEW */}
+        {activePage === "updateUser" && showUpdateForm && renderUpdateUserForm()}
       </main>
     </div>
   );

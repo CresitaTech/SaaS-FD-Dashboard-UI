@@ -5,7 +5,7 @@ import Inventory_Management from "../assets/Cover_image.webp";
 import { BASE_URL } from "../Utils";
 import { useNavigate } from "react-router-dom";
 
-const NewLoginPage = () => {
+const AdminLoginPage = () => {
   const navigate = useNavigate();
 
   const [role, setRole] = useState("super-admin"); // 'super-admin' or 'company-admin'
@@ -62,7 +62,7 @@ const NewLoginPage = () => {
 
         navigate(
           role === "super-admin"
-            ? "/account/new-company-admin"
+            ? "/account/super-admin-panel"
             : "/account/company-admin-panel"
         );
       } else {
@@ -210,4 +210,4 @@ const NewLoginPage = () => {
   );
 };
 
-export default NewLoginPage;
+export default AdminLoginPage;
