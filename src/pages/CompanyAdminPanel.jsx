@@ -213,7 +213,7 @@ const CompanyAdminPanel = () => {
   // -------------------------
   const renderUsersTable = () => (
     <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full">
-      <div className="px-4 py-4 border-b bg-emerald-100 border-gray-200">
+      <div className="px-4 py-4 border-b bg-slate-200 border-gray-300">
         <h3 className="text-lg font-bold text-gray-600">
           End Users for <span className="text-green-600">{companyName || "..."}</span>
         </h3>
@@ -222,13 +222,13 @@ const CompanyAdminPanel = () => {
       {users.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-300">
+            <thead className="bg-teal-200">
               <tr>
-                <th className="px-4 py-3 text-left">First Name</th>
-                <th className="px-4 py-3 text-left">Last Name</th>
-                <th className="px-4 py-3 text-left">Email</th>
-                <th className="px-4 py-3 text-left">Role</th>
-                <th className="px-4 py-3 text-center">Actions</th>
+                <th className="px-4 py-3 text-left text-gray-700">First Name</th>
+                <th className="px-4 py-3 text-left text-gray-700">Last Name</th>
+                <th className="px-4 py-3 text-left text-gray-700">Email</th>
+                <th className="px-4 py-3 text-left text-gray-700">Role</th>
+                <th className="px-4 py-3 text-center text-gray-700">Actions</th>
               </tr>
             </thead>
 
@@ -245,17 +245,19 @@ const CompanyAdminPanel = () => {
                     {/* NEW — Update Button */}
                     <button
                       onClick={() => handleUpdate(user)}
-                      className="bg-blue-700 text-white px-3 py-1 rounded text-xs hover:bg-blue-900"
+                      className="flex items-center gap-2 bg-cyan-700 text-white px-3 py-1 rounded text-xs hover:bg-cyan-900"
                     >
+                      <i class="fa-solid fa-pen-to-square text-xs"></i>
                       Update
                     </button>
 
                     {/* Delete Button */}
                     <button
                       onClick={() => handleDelete(user.email)}
-                      className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700"
+                      className="flex items-center gap-2 bg-amber-600 text-white px-3 py-1 rounded text-xs hover:bg-amber-700"
                       disabled={deleteLoading === user.email}
                     >
+                      <i class="fa-solid fa-trash text-xs"></i>
                       {deleteLoading === user.email ? "..." : "Delete"}
                     </button>
 
@@ -347,7 +349,7 @@ const CompanyAdminPanel = () => {
         <div className="flex gap-3 mt-6">
           <button
             type="submit"
-            className="bg-blue-600 text-white w-full py-2 rounded-md hover:bg-blue-700"
+            className="bg-teal-600 text-white w-full py-2 rounded-md hover:bg-teal-700"
           >
             Save Changes
           </button>
@@ -414,7 +416,7 @@ const CompanyAdminPanel = () => {
           <button
             type="submit"
             disabled={loading}
-            className="bg-green-600 text-white w-full py-2 rounded-md hover:bg-green-700"
+            className="bg-teal-600 text-white w-full py-2 rounded-md hover:bg-teal-700"
           >
             {loading ? "Saving..." : "Save User"}
           </button>
@@ -438,7 +440,7 @@ const CompanyAdminPanel = () => {
   return (
     <div className="flex h-screen">
       {/* Sidebar */}
-      <aside className="w-64 bg-[#d1fae5] p-6 flex flex-col justify-between">
+      <aside className="w-64 bg-teal-100 p-6 flex flex-col justify-between">
         <div>
           {/* COMPANY LOGO */}
           {companyLogo && (
@@ -452,7 +454,7 @@ const CompanyAdminPanel = () => {
           )}
 
           {/* COMPANY NAME */}
-          <h2 className="text-xl font-bold mb-6 text-gray-800 text-center">
+          <h2 className="text-xl font-bold mb-6 text-cyan-800 text-center">
             {companyName}
           </h2>
 
@@ -462,8 +464,8 @@ const CompanyAdminPanel = () => {
               onClick={() => setActivePage("users")}
               className={`w-full text-left px-4 py-2 rounded-md ${
                 activePage === "users"
-                  ? "bg-green-600 text-white font-semibold"
-                  : "hover:bg-green-300"
+                  ? "bg-teal-600 text-white font-semibold"
+                  : "hover:bg-teal-300"
               }`}
             >
               User Accounts List
@@ -473,8 +475,8 @@ const CompanyAdminPanel = () => {
               onClick={() => setActivePage("addUser")}
               className={`w-full text-left px-4 py-2 rounded-md ${
                 activePage === "addUser"
-                  ? "bg-green-600 text-white font-semibold"
-                  : "hover:bg-green-300"
+                  ? "bg-teal-600 text-white font-semibold"
+                  : "hover:bg-teal-300"
               }`}
             >
               Add User
@@ -484,8 +486,8 @@ const CompanyAdminPanel = () => {
               onClick={() => setActivePage("dashboard")}
               className={`w-full text-left px-4 py-2 rounded-md ${
                 activePage === "dashboard"
-                  ? "bg-green-600 text-white font-semibold"
-                  : "hover:bg-green-300"
+                  ? "bg-teal-600 text-white font-semibold"
+                  : "hover:bg-teal-300"
               }`}
             >
               Dashboard Selection
@@ -495,7 +497,7 @@ const CompanyAdminPanel = () => {
 
         <button
           onClick={handleLogout}
-          className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 w-full"
+          className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 w-full"
         >
           Logout
         </button>

@@ -118,7 +118,7 @@ const AdminLoginPage = () => {
               onClick={() => setRole("super-admin")}
               className={`w-1/2 py-2 rounded-l-lg font-semibold border transition ${
                 role === "super-admin"
-                  ? "bg-green-600 text-white border-green-600"
+                  ? "bg-teal-600 text-white border-teal-600"
                   : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
               }`}
             >
@@ -129,7 +129,7 @@ const AdminLoginPage = () => {
               onClick={() => setRole("company-admin")}
               className={`w-1/2 py-2 rounded-r-lg font-semibold border transition ${
                 role === "company-admin"
-                  ? "bg-green-600 text-white border-green-600"
+                  ? "bg-teal-600 text-white border-teal-600"
                   : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
               }`}
             >
@@ -199,7 +199,7 @@ const AdminLoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg shadow hover:bg-green-700 transition disabled:opacity-50"
+              className="w-full py-3 bg-teal-600 text-white font-semibold rounded-lg shadow hover:bg-teal-700 transition disabled:opacity-50"
             >
               {loading ? "Logging in..." : "Login"}
             </button>
