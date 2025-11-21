@@ -9,6 +9,7 @@ const SuperAdminPanel = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editEmail, setEditEmail] = useState(null);
   const [loading, setLoading] = useState(false);
+  const didFetch = useRef(false);
 
   const fileInputRef = useRef(null);
 
@@ -21,37 +22,39 @@ const SuperAdminPanel = () => {
   });
 
   useEffect(() => {
+    if (!didFetch.current) {
     fetchAdmins();
+    didFetch.current = true;
+    }
   }, []);
 
   const fetchAdmins = async () => {
     try {
+      // 1. Fetch all admins
       const res = await axios.get(`${BASE_URL}/api/get-company-admin`);
-      const data = Array.isArray(res.data.result)
+      const adminList  = Array.isArray(res.data.result)
         ? res.data.result
         : [res.data.result];
 
-      const adminsWithLogo = await Promise.all(
-        data.map(async (admin, idx) => {
-          let logoUrl = null;
-          try {
-            const logoRes = await axios.get(`${BASE_URL}/api/get-company-logo`, {
-              params: { email: admin.email },
-            });
-            if (logoRes.data.companyLogo) {
-              logoUrl = `${BASE_URL}/${logoRes.data.companyLogo}?t=${Date.now()}`;
-            }
-          } catch {
-            /* ignore missing logos */
-          }
-          return {
-            id: admin.id || idx,
-            company: admin.company || "N/A",
-            email: admin.email,
-            logo: logoUrl,
-          };
-        })
-      );
+      // 2. Fetch ALL logos in one request
+      const logoRes = await axios.get(`${BASE_URL}/api/get-company-logo`);
+      const logoData = logoRes.data?.data || [];
+
+      // 3. Convert logo array → map { email: logoUrl }
+      const logoMap = {};
+      logoData.forEach(item => {
+        logoMap[item.email] = item.logo
+          ? `${BASE_URL}/${item.logo}?t=${Date.now()}`
+          : null;
+      });
+
+      // 4. Merge admins with logoMap
+      const adminsWithLogo = adminList.map((admin, idx) => ({
+        id: admin.id || idx,
+        company: admin.company || "N/A",
+        email: admin.email,
+        logo: logoMap[admin.email] || null,
+      }));
 
       setAdmins(adminsWithLogo);
     } catch (error) {
@@ -159,13 +162,13 @@ const SuperAdminPanel = () => {
       <h2 className="text-xl font-bold mb-4 text-gray-600">Company Admin Accounts</h2>
       <div className="overflow-x-auto shadow-lg rounded-lg bg-white">
         <table className="min-w-full border border-gray-200">
-          <thead className="bg-gray-300">
+          <thead className="bg-teal-600">
             <tr>
-              <th className="px-6 py-3 text-left">Company</th>
-              <th className="px-6 py-3 text-left">Email</th>
-              <th className="px-6 py-3 text-left">Logo</th>
-              <th className="px-6 py-3 text-center">Update</th>
-              <th className="px-6 py-3 text-center">Delete</th>
+              <th className="px-6 py-3 text-left text-white">Company</th>
+              <th className="px-6 py-3 text-left text-white">Email</th>
+              <th className="px-6 py-3 text-left text-white">Logo</th>
+              <th className="px-6 py-3 text-center text-white">Update</th>
+              <th className="px-6 py-3 text-center text-white">Delete</th>
             </tr>
           </thead>
           <tbody>
@@ -179,7 +182,7 @@ const SuperAdminPanel = () => {
                       <img
                         src={admin.logo}
                         alt="Company Logo"
-                        className="w-12 h-12 rounded-full object-cover border"
+                        className="w-20 h-12 object-contain rounded-lg border"
                       />
                     ) : (
                       <span className="text-gray-400 italic">No Logo</span>
@@ -188,16 +191,18 @@ const SuperAdminPanel = () => {
                   <td className="px-6 py-3 text-center border-b">
                     <button
                       onClick={() => handleUpdate(admin)}
-                      className="bg-blue-800 text-white px-4 py-1 rounded-md hover:bg-blue-900"
+                      className="flex items-center gap-2 bg-cyan-600 text-white px-4 py-1 rounded-md hover:bg-cyan-800"
                     >
+                      <i class="fa-solid fa-pen-to-square text-xs"></i>
                       Update
                     </button>
                   </td>
                   <td className="px-6 py-3 text-center border-b">
                     <button
                       onClick={() => handleDelete(admin.email)}
-                      className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-800"
+                      className="flex items-center gap-2 bg-amber-700 text-white px-4 py-1 rounded-md hover:bg-amber-800"
                     >
+                      <i class="fa-solid fa-trash text-xs"></i>
                       Delete
                     </button>
                   </td>
@@ -297,7 +302,7 @@ const SuperAdminPanel = () => {
               className={`px-6 py-2 rounded-md text-white ${
                 loading
                   ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-blue-700 hover:bg-blue-900"
+                  : "bg-teal-600 hover:bg-teal-800"
               }`}
             >
               {loading
@@ -315,16 +320,16 @@ const SuperAdminPanel = () => {
   const renderDashboardPage = () => (
     <div className="bg-white shadow-md rounded-lg p-6">
       <h2 className="text-xl font-semibold mb-2">Dashboard Selection</h2>
-      <p className="text-gray-600">This page will allow users to select dashboards. (Coming soon...)</p>
+      <p className="text-gray-600">This page will allow users to view dashboards. (Coming soon...)</p>
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar */}
-      <aside className="w-64 bg-emerald-100 shadow-md flex flex-col">
+      <aside className="w-64 bg-teal-100 shadow-md flex flex-col">
         <div className="px-6 py-4 border-b">
-          <h1 className="text-xl font-bold text-green-800">Super Admin Panel</h1>
+          <h1 className="text-xl font-bold text-teal-800 text-center">Super Admin Panel</h1>
         </div>
         <nav className="flex-1 p-4 space-y-2">
           <button
@@ -334,8 +339,8 @@ const SuperAdminPanel = () => {
             }}
             className={`block w-full text-left px-4 py-2 rounded-md ${
               activePage === "list"
-                ? "bg-green-600 text-white"
-                : "text-gray-700 hover:bg-green-300"
+                ? "bg-teal-600 text-white"
+                : "text-gray-700 hover:bg-teal-300"
             }`}
           >
             Company Admin Accounts
@@ -347,8 +352,8 @@ const SuperAdminPanel = () => {
             }}
             className={`block w-full text-left px-4 py-2 rounded-md ${
               activePage === "form"
-                ? "bg-green-600 text-white"
-                : "text-gray-700 hover:bg-green-300"
+                ? "bg-teal-600 text-white"
+                : "text-gray-700 hover:bg-teal-300"
             }`}
           >
             Add Company Admin
@@ -357,8 +362,8 @@ const SuperAdminPanel = () => {
             onClick={() => setActivePage("dashboard")}
             className={`block w-full text-left px-4 py-2 rounded-md ${
               activePage === "dashboard"
-                ? "bg-green-600 text-white"
-                : "text-gray-700 hover:bg-green-300"
+                ? "bg-teal-600 text-white"
+                : "text-gray-700 hover:bg-teal-300"
             }`}
           >
             Dashboard Selection
@@ -367,7 +372,7 @@ const SuperAdminPanel = () => {
         <div className="p-4 border-t">
           <button
             onClick={handleLogout}
-            className="w-full bg-red-700 text-white px-4 py-2 rounded-md hover:bg-red-900"
+            className="w-full bg-teal-700 text-white px-4 py-2 rounded-md hover:bg-teal-900"
           >
             Logout
           </button>
